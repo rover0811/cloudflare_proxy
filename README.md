@@ -126,3 +126,26 @@ CF_SUBDOMAIN=your_workers_subdomain
 make dev          # 서버 실행 (Worker 자동 배포)
 python test_ip.py # 테스트
 ```
+
+### Cloud Run 배포
+
+`.env`에 GCP 설정 추가:
+```env
+GCP_PROJECT_ID=your_gcp_project_id
+GCP_REGION=us-central1  # 무료 tier: us-central1, us-east1, us-west1
+```
+
+```bash
+# 1. Artifact Registry 생성 (최초 1회)
+gcloud artifacts repositories create cloudflare-proxy \
+  --repository-format=docker \
+  --location=us-central1
+
+# 2. Docker 인증
+gcloud auth configure-docker us-central1-docker.pkg.dev
+
+# 3. 배포
+make push        # 이미지 빌드 & 푸시
+make infra-init  # Terraform 초기화 (최초 1회)
+make deploy      # Cloud Run 배포
+```
